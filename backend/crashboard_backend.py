@@ -103,7 +103,7 @@ def apply_task(db, op):
     force = op.get('force') is True
     if kind == 'delete':
         if current and not force and any(current[key] != before[key] for key in FIELDS):
-            raise Conflict('This task was edited on the server before the Mac could delete it.')
+            raise Conflict('This task changed on the server before the deletion synced.')
         db.execute('DELETE FROM tasks WHERE id=?', (task_id,))
         return
 
@@ -116,11 +116,11 @@ def apply_task(db, op):
     if kind == 'patch':
         if current is None:
             if not force:
-                raise Conflict('This task was deleted on the server while the Mac was editing it.')
+                raise Conflict('This task was deleted on the server before the local edit synced.')
             changes = task_values({**before, **changes})
         elif not force and any(current[key] != before[key] and current[key] != value
                                for key, value in changes.items()):
-            raise Conflict('The same task fields were edited on the Mac and on the server.')
+            raise Conflict('The same task fields changed on this device and on the server.')
     write_task(db, task_id, current, changes, at)
 
 
@@ -135,7 +135,7 @@ def apply(db, op):
             raise ValueError('Invalid task order.')
         current = [row['id'] for row in db.execute(
             'SELECT id FROM tasks WHERE completed=? ORDER BY priority_order, created_at DESC, id', (op['completed'],))]
-        # Honor the Mac's relative order and append newly visible server tasks.
+        # Honor the client's relative order and append newly visible server tasks.
         present = set(current)
         listed = set(ids)
         order = [task_id for task_id in ids if task_id in present] + [task_id for task_id in current if task_id not in listed]

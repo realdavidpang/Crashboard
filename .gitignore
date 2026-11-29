@@ -16,3 +16,4 @@ briefing.json
 *.pem
 .env
 .env.*
+node_modules/

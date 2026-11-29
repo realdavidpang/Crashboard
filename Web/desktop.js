@@ -1,9 +1,12 @@
 window.crashboard = (() => {
-    const configured = window.crashboardSyncConfigured === true;
+    const desktop = window.crashboardDesktop;
+    const configured = desktop?.syncConfigured ?? (window.crashboardSyncConfigured === true);
     const fields = ['title', 'notes', 'due_date', 'jira', 'importance', 'links', 'completed'];
     const defaults = {title: '', notes: '', due_date: '', jira: '', importance: 'low', links: [], completed: false};
     const initial = {snapshot: {tasks: [], appearance: {mode: 'light', accent: '#6950de'}}, operations: [], problem: null};
-    const bridge = (action, payload = '') => window.webkit.messageHandlers.desktop.postMessage({action, payload});
+    const bridge = (action, payload = '') => desktop
+        ? desktop.request(action, payload)
+        : window.webkit.messageHandlers.desktop.postMessage({action, payload});
     const ready = bridge('read').then(contents => contents ? JSON.parse(contents) : initial);
     let state, queue = Promise.resolve(), syncing = false, online = false, refreshTimer;
     let rerun = false;
@@ -174,11 +177,11 @@ window.crashboard = (() => {
         if (!state || !status) return;
         const count = state.operations.length;
         const problem = state.problem;
-        const message = !configured ? 'Saved on this Mac'
+        const message = !configured ? 'Saved on this device'
             : problem ? 'Sync needs attention'
-            : count ? 'Saved on this Mac · ' + count + ' pending'
+            : count ? 'Saved on this device · ' + count + ' pending'
             : syncing && !online ? 'Connecting…'
-            : online ? 'Synced to Crashboard' : state.snapshot.lastSync ? 'Offline · saved on this Mac' : 'Offline · board not downloaded yet';
+            : online ? 'Synced to Crashboard' : state.snapshot.lastSync ? 'Offline · saved on this device' : 'Offline · board not downloaded yet';
         if (status.textContent !== message) status.textContent = message;
         status.dataset.state = problem ? 'problem' : (!configured || (online && !count)) ? 'online' : 'pending';
         const footer = document.querySelector('#sync-status');
