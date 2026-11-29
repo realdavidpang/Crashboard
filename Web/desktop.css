@@ -1,0 +1,24 @@
+.desktop-sync {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 11px;
+    padding-bottom: 16px;
+}
+.desktop-sync button { padding: 6px 10px; }
+#desktop-sync-status::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: #c88736;
+}
+#desktop-sync-status[data-state="online"]::before { background: #35ad7c; }
+#desktop-sync-status[data-state="problem"]::before { background: #d44553; }
+.desktop-conflict p { margin: 0 0 10px; }
+.desktop-conflict button { padding: 6px 10px; }
