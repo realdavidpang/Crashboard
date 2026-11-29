@@ -19,11 +19,18 @@ Crashboard starts in local-only mode. Press **⌘N** to create a task. In Checkl
 
 The backend needs a machine with an SSH server, a user account you control, and Python 3.10 or later. The app uses your SSH client’s configured host, key, and trusted host key. The backend runs when the app invokes it over SSH. It has no separate HTTP service to start.
 
-1. Configure an SSH host alias on your Mac, such as `board-server`. Verify the host key when you first connect, then confirm you can connect without typing a password or passphrase. If your key has a passphrase, make it available to the SSH agent or macOS Keychain.
+1. Add an SSH alias to `~/.ssh/config` on your Mac. Replace the example hostname and user with ones you control.
+
+   ```sshconfig
+   Host board-server
+       HostName board.example.net
+       User board
+   ```
+
+   Verify the host key when you first connect. Then confirm you can connect without typing a password or passphrase. If your key has a passphrase, make it available to the SSH agent or macOS Keychain.
 
    ```sh
-   ssh board-server
-   exit
+   ssh board-server 'python3 --version'
    ssh -o BatchMode=yes -o StrictHostKeyChecking=yes board-server 'python3 --version'
    ```
 

@@ -54,6 +54,13 @@ class BackendTest(unittest.TestCase):
         subprocess.run([*self.command, '--init'], check=True, capture_output=True)
         self.assertEqual(self.call({'operations': []})['slots']['credits'], 5000)
 
+    def test_invalid_briefing_does_not_block_sync(self):
+        (self.root / 'briefing.json').write_text('{"stock":{"symbol":"EXAMPLE","price":1e999}}')
+        create = self.operation('create', task=uuid4().hex, changes={'title': 'Example task'})
+        result = self.call({'operations': [create]})
+        self.assertIsNone(result['daily'])
+        self.assertEqual(result['accepted'], [create['id']])
+
     def test_spin_retries_do_not_change_the_wallet_twice(self):
         request = {'route': '/api/slots/spin', 'body': {'spin_id': uuid4().hex, 'bet': 10}}
         first = self.call(request)

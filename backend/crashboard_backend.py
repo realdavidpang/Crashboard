@@ -274,7 +274,7 @@ def briefing(root):
         data = json.loads(raw)
         if not isinstance(data, dict):
             return None
-        return {
+        snapshot = {
             'updated_at': data['updated_at'] if isinstance(data.get('updated_at'), str) else None,
             'quote': data.get('quote') if isinstance(data.get('quote'), dict) else None,
             'stock': data.get('stock') if isinstance(data.get('stock'), dict) else None,
@@ -282,6 +282,9 @@ def briefing(root):
                           if isinstance(item, dict) and isinstance(item.get('title'), str)]
             if isinstance(data.get('headlines'), list) else [],
         }
+        # Ignore an invalid optional briefing instead of failing the sync response.
+        json.dumps(snapshot, allow_nan=False)
+        return snapshot
     except (OSError, ValueError):
         return None
 
